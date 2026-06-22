@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Onestic · Simulador de bandas salariales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black:    #000000;
+  --dark:     #111111;
+  --ink:      #1D1D1D;
+  --fog:      #F4F4F4;
+  --warm:     #FAF9F5;
+  --light:    #E3E3E3;
+  --grey1:    #999999;
+  --grey2:    #666666;
+  --card-bg:  #F7F7F5;
+  --line:     #E0E0DC;
+  --below:    #C8553D;
+  --within:   #1C6B45;
+  --above:    #9A7209;
+  --below-bg: #FBF0EE;
+  --above-bg: #FBF4E3;
+  --within-bg:#EAF4EF;
+  --r:        10px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  background: var(--fog);
+  color: var(--ink);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── PORTADA OSCURA ── */
+.cover {
+  background: var(--black);
+  padding: 48px 40px 40px;
+}
+.cover-inner { max-width: 1180px; margin: 0 auto; }
+.wordmark {
+  font-size: 22px; font-weight: 500; color: var(--fog);
+  letter-spacing: -0.5px; margin-bottom: 6px;
+}
+.tagline { font-size: 13px; color: var(--grey1); letter-spacing: -0.1px; }
+.cover-rule { border: none; border-top: 1px solid #333; margin: 28px 0; }
+.cover-title {
+  font-size: clamp(32px, 5vw, 52px); font-weight: 400; color: var(--fog);
+  letter-spacing: -2.5px; line-height: 1.0; max-width: 20ch; margin-bottom: 16px;
+}
+.cover-subtitle { font-size: 14px; color: var(--grey1); max-width: 58ch; line-height: 1.6; }
+.flow-chain {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-top: 28px; font-size: 12px;
+}
+.flow-chain .step {
+  background: #1A1A1A; color: var(--fog); border: 1px solid #333;
+  border-radius: 100px; padding: 5px 14px; font-size: 11px; letter-spacing: 0.3px;
+}
+.flow-chain .arr { color: #444; font-size: 14px; }
+.flow-chain .step.active { background: var(--fog); color: var(--black); border-color: var(--fog); }
+
+/* ── MAIN ── */
+.wrap { max-width: 1180px; margin: 0 auto; padding: 32px 28px 80px; }
+
+/* ── TABS ── */
+.tabs {
+  display: flex; gap: 4px; margin-bottom: 28px;
+  border-bottom: 1px solid var(--line); padding-bottom: 0;
+}
+.tab-btn {
+  background: none; border: none; font-family: inherit;
+  font-size: 13px; font-weight: 500; color: var(--grey1);
+  padding: 10px 16px 12px; cursor: pointer; position: relative;
+  transition: color .15s; letter-spacing: -0.2px;
+}
+.tab-btn:hover { color: var(--ink); }
+.tab-btn.on { color: var(--ink); }
+.tab-btn.on::after {
+  content: ''; position: absolute; bottom: -1px; left: 0; right: 0;
+  height: 2px; background: var(--ink); border-radius: 2px 2px 0 0;
+}
+.tab-panel { display: none; }
+.tab-panel.on { display: block; }
+
+/* ── GRID ── */
+.grid { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
+@media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+/* ── CARDS ── */
+.card {
+  background: #fff; border: 1px solid var(--line);
+  border-radius: var(--r); padding: 24px;
+}
+.card-label {
+  font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--grey1); margin-bottom: 4px;
+}
+.card-sub { font-size: 12px; color: var(--grey2); margin-bottom: 20px; }
+
+/* ── FIELDS ── */
+.field { margin-bottom: 20px; }
+.field > label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 8px; letter-spacing: -0.1px; }
+.field > label .hint { font-weight: 400; color: var(--grey1); }
+
+/* ── SEGMENTED ── */
+.seg { display: flex; flex-wrap: wrap; gap: 5px; }
+.seg button {
+  flex: 1 1 auto; border: 1px solid var(--line); background: #fff;
+  border-radius: 7px; padding: 8px 10px; font-size: 12px; cursor: pointer;
+  transition: all .12s; color: var(--grey2); font-family: inherit;
+  white-space: nowrap; letter-spacing: -0.1px;
+}
+.seg button:hover { border-color: var(--grey1); color: var(--ink); }
+.seg button.on { background: var(--ink); color: var(--fog); border-color: var(--ink); }
+
+/* ── 9-BOX ── */
+.ninebox-wrap { font-size: 10px; }
+.ninebox-axis { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.ninebox-axis-label { font-size: 9px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--grey1); }
+.nb-y-label {
+  font-size: 9px; letter-spacing: 0.8px; text-transform: uppercase;
+  color: var(--grey1); writing-mode: vertical-rl; transform: rotate(180deg);
+  margin-right: 4px; align-self: stretch; display: flex; align-items: center;
+}
+.ninebox-grid-wrap { display: flex; align-items: stretch; }
+.ninebox {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  grid-template-rows: repeat(3,1fr); gap: 5px; flex: 1;
+}
+.ninebox button {
+  border: 1px solid var(--line); background: #fff; border-radius: 7px;
+  padding: 9px 5px; cursor: pointer; text-align: center;
+  transition: all .12s; font-family: inherit;
+}
+.ninebox button:hover { border-color: var(--grey1); }
+.ninebox button.on { background: var(--dark); border-color: var(--dark); }
+.ninebox button.on .nb-t { color: var(--fog); }
+.ninebox button.on .nb-s { color: #888; }
+.nb-t { display: block; font-size: 10.5px; font-weight: 600; color: var(--ink); line-height: 1.2; }
+.nb-s { display: block; font-size: 8.5px; color: var(--grey1); margin-top: 2px; letter-spacing: 0.2px; }
+
+/* ── RESULT ── */
+.result-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 2px; }
+.role-name { font-size: 26px; font-weight: 400; letter-spacing: -1px; }
+.role-badge {
+  font-size: 10px; font-weight: 600; padding: 5px 12px; border-radius: 100px;
+  letter-spacing: 0.3px; text-transform: uppercase; display: flex; align-items: center; gap: 6px;
+}
+.role-badge .dot { width: 7px; height: 7px; border-radius: 50%; }
+.role-foco { font-size: 12px; color: var(--grey2); margin-bottom: 28px; }
+
+.salary-display { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; }
+.salary-cur { font-size: 20px; font-weight: 300; color: var(--grey1); }
+.salary-num { font-size: clamp(44px, 7vw, 64px); font-weight: 400; letter-spacing: -3px; line-height: 1; }
+.salary-freq { font-size: 12px; color: var(--grey1); align-self: flex-end; padding-bottom: 8px; }
+.salary-cap { font-size: 12px; color: var(--grey2); margin-top: 6px; }
+.salary-cap b { color: var(--ink); font-weight: 600; }
+
+/* ── BAND BAR ── */
+.band-wrap { margin: 36px 0 6px; }
+.band-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.band-title { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--grey1); }
+.band-role-range { font-size: 11px; color: var(--grey2); }
+
+.band-track {
+  position: relative; height: 60px; border-radius: 9px;
+  background: var(--card-bg); border: 1px solid var(--line); overflow: visible;
+}
+.tramo-bg {
+  position: absolute; top: 0; bottom: 0; border-right: 1px dashed #D8D8D4;
+  display: flex; align-items: center; justify-content: center;
+}
+.tramo-bg:last-of-type { border-right: none; }
+.tramo-label {
+  font-size: 9px; letter-spacing: 0.5px; text-transform: uppercase;
+  color: var(--grey1); user-select: none;
+}
+.band-fill {
+  position: absolute; top: 0; bottom: 0; background: var(--ink);
+  opacity: 0.09; border-radius: 0; transition: left .4s, width .4s;
+  pointer-events: none;
+}
+.midpoint-line {
+  position: absolute; top: 0; bottom: 0; width: 1px;
+  background: var(--grey1); opacity: 0.4;
+  transition: left .4s; pointer-events: none;
+}
+.midpoint-line::after {
+  content: 'P50'; position: absolute; bottom: -18px; left: 50%;
+  transform: translateX(-50%); font-size: 8.5px; color: var(--grey1);
+  letter-spacing: 0.3px; white-space: nowrap;
+}
+.marker {
+  position: absolute; top: -8px; bottom: -8px; width: 3px;
+  background: var(--black); border-radius: 3px;
+  transition: left .5s cubic-bezier(.16,1,.3,1); z-index: 5;
+}
+.marker-label {
+  position: absolute; top: -34px; left: 50%; transform: translateX(-50%);
+  background: var(--black); color: var(--fog); font-size: 11px; font-weight: 600;
+  padding: 4px 10px; border-radius: 6px; white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.marker-label::after {
+  content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  border: 4px solid transparent; border-top-color: var(--black);
+}
+.band-scale {
+  display: flex; justify-content: space-between; font-size: 10px;
+  color: var(--grey2); margin-top: 24px;
+}
+
+/* ── CHIPS ── */
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.chip { font-size: 12px; border: 1px solid var(--line); border-radius: 7px; padding: 8px 12px; background: var(--card-bg); }
+.chip b { display: block; font-size: 9.5px; color: var(--grey1); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+.chip span { font-weight: 600; color: var(--ink); }
+
+/* ── EXPLICACIÓN DEL SALARIO ── */
+.explainer {
+  margin-top: 20px; padding: 16px 18px; background: var(--card-bg);
+  border: 1px solid var(--line); border-radius: var(--r); font-size: 12.5px;
+  color: var(--grey2); line-height: 1.6;
+}
+.explainer b { color: var(--ink); }
+
+/* ── PERSON MAPPER ── */
+.mapper { margin-top: 20px; }
+.person-row { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.person-input { flex: 1 1 160px; }
+.person-input label {
+  display: block; font-size: 10px; color: var(--grey1);
+  text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; font-weight: 600;
+}
+.person-input input {
+  width: 100%; border: 1px solid var(--line); border-radius: 7px;
+  padding: 10px 12px; font-size: 14px; font-family: inherit;
+  background: #fff; color: var(--ink); letter-spacing: -0.2px;
+}
+.person-input input:focus { outline: none; border-color: var(--ink); }
+.map-btn {
+  background: var(--ink); color: var(--fog); border: none; border-radius: 7px;
+  padding: 11px 22px; font-size: 13px; font-weight: 600; cursor: pointer;
+  font-family: inherit; transition: opacity .12s; white-space: nowrap;
+}
+.map-btn:hover { opacity: 0.85; }
+.verdict { margin-top: 16px; border-radius: 9px; padding: 16px 18px; display: none; }
+.verdict.show { display: block; }
+.verdict h4 { font-size: 14px; font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; letter-spacing: -0.2px; }
+.verdict p { font-size: 12.5px; color: var(--ink); line-height: 1.6; }
+.v-below { background: var(--below-bg); border: 1px solid #E8C5BF; }
+.v-within { background: var(--within-bg); border: 1px solid #BDDACC; }
+.v-above { background: var(--above-bg); border: 1px solid #E0CFA0; }
+
+/* ── COMPARADOR ── */
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 720px) { .compare-grid { grid-template-columns: 1fr; } }
+.compare-card { background: #fff; border: 1px solid var(--line); border-radius: var(--r); padding: 20px; }
+.compare-label { font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--grey1); margin-bottom: 14px; font-weight: 600; }
+.compare-result { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+.compare-vs {
+  display: flex; align-items: center; justify-content: center; gap: 20px;
+  padding: 28px; background: #fff; border: 1px solid var(--line);
+  border-radius: var(--r); margin-top: 20px;
+}
+.vs-salary { text-align: center; }
+.vs-num { font-size: 36px; font-weight: 400; letter-spacing: -2px; }
+.vs-lbl { font-size: 11px; color: var(--grey1); margin-top: 2px; }
+.vs-diff { font-size: 22px; color: var(--grey1); }
+.vs-gap {
+  text-align: center; background: var(--card-bg);
+  border: 1px solid var(--line); border-radius: 7px; padding: 16px 24px;
+}
+.vs-gap-num { font-size: 28px; font-weight: 600; letter-spacing: -1px; }
+.vs-gap-lbl { font-size: 11px; color: var(--grey2); margin-top: 2px; }
+
+/* ── TRAYECTORIA ── */
+.tray-path {
+  display: flex; align-items: center; gap: 0; margin: 24px 0; flex-wrap: wrap;
+}
+.tray-step {
+  flex: 1 1 auto; min-width: 100px; padding: 16px 14px;
+  border: 1px solid var(--line); background: #fff; border-radius: var(--r);
+  cursor: pointer; transition: all .12s; text-align: center;
+}
+.tray-step:hover { border-color: var(--grey1); }
+.tray-step.current { background: var(--dark); border-color: var(--dark); }
+.tray-step.current .ts-num { color: var(--grey1); }
+.tray-step.current .ts-role { color: var(--fog); }
+.tray-step.current .ts-level { color: #888; }
+.tray-step.current .ts-sal { color: var(--fog); }
+.tray-arrow { color: var(--grey1); padding: 0 4px; font-size: 14px; flex-shrink: 0; }
+.ts-num { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--grey1); margin-bottom: 4px; display: block; }
+.ts-role { font-size: 12px; font-weight: 600; letter-spacing: -0.2px; color: var(--ink); }
+.ts-level { font-size: 10px; color: var(--grey2); margin-top: 2px; }
+.ts-sal { font-size: 15px; font-weight: 600; letter-spacing: -0.5px; color: var(--ink); margin-top: 6px; }
+
+/* ── HISTORIAL ── */
+.history-list { display: flex; flex-direction: column; gap: 8px; }
+.history-item {
+  display: flex; align-items: center; gap: 14px; padding: 12px 14px;
+  background: #fff; border: 1px solid var(--line); border-radius: 8px; font-size: 12.5px;
+}
+.hi-role { font-weight: 600; min-width: 140px; letter-spacing: -0.2px; }
+.hi-lvl { color: var(--grey2); min-width: 50px; }
+.hi-box { color: var(--grey2); flex: 1; }
+.hi-sal { font-weight: 600; letter-spacing: -0.3px; }
+.hi-del { margin-left: auto; background: none; border: none; color: var(--grey1); cursor: pointer; font-size: 16px; padding: 0 4px; transition: color .12s; }
+.hi-del:hover { color: var(--below); }
+.history-empty { font-size: 13px; color: var(--grey1); padding: 24px; text-align: center; }
+.add-hist-btn {
+  margin-top: 16px; width: 100%; background: none; border: 1px dashed var(--line);
+  border-radius: 7px; padding: 10px; font-size: 12px; color: var(--grey1);
+  cursor: pointer; font-family: inherit; transition: all .12s;
+}
+.add-hist-btn:hover { border-color: var(--grey1); color: var(--ink); }
+
+/* ── METODOLOGÍA ── */
+.method-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 4px; }
+.method-card { padding: 20px; border: 1px solid var(--line); border-radius: var(--r); background: #fff; }
+.method-num { font-size: 32px; font-weight: 400; letter-spacing: -2px; color: var(--light); margin-bottom: 8px; }
+.method-title { font-size: 14px; font-weight: 600; letter-spacing: -0.3px; margin-bottom: 6px; }
+.method-text { font-size: 12px; color: var(--grey2); line-height: 1.6; }
+.method-formula {
+  margin-top: 20px; padding: 16px 20px; background: var(--dark); border-radius: var(--r);
+  font-size: 13px; color: var(--fog); text-align: center; letter-spacing: -0.2px;
+}
+.method-formula b { color: #fff; }
+
+/* ── FOOTER ── */
+footer {
+  margin-top: 60px; padding: 24px 0; border-top: 1px solid var(--line);
+  font-size: 11px; color: var(--grey1); text-align: center; letter-spacing: 0.2px;
+  line-height: 1.8;
+}
+footer b { color: var(--grey2); }
+
+/* ── MISC ── */
+.section-eyebrow { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--grey1); margin-bottom: 6px; }
+.section-title { font-size: 22px; font-weight: 400; letter-spacing: -0.8px; margin-bottom: 4px; }
+.section-sub { font-size: 13px; color: var(--grey2); margin-bottom: 24px; }
+
+@media print { .tabs, .mapper, .historial-section { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0ms !important; } }
+</style>
+</head>
+<body>
+
+<!-- ── PORTADA ── -->
+<div class="cover">
+  <div class="cover-inner">
+    <div class="wordmark">onestic</div>
+    <div class="tagline">make it count.</div>
+    <hr class="cover-rule">
+    <h1 class="cover-title">Simulador de bandas salariales</h1>
+    <p class="cover-subtitle">Herramienta interactiva del modelo de compensación del equipo Venture. Traduce en tiempo real el rol (DPT), el nivel de desarrollo y la posición en la matriz 9-Box en un salario de referencia anclado en las guías de mercado 2026.</p>
+    <div class="flow-chain">
+      <span class="step">DPT</span>
+      <span class="arr">→</span>
+      <span class="step">Nivel</span>
+      <span class="arr">→</span>
+      <span class="step">9-Box</span>
+      <span class="arr">→</span>
+      <span class="step active">Salario de referencia</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ── TABS ── -->
+  <div class="tabs">
+    <button class="tab-btn on" data-tab="simulador">Simulador</button>
+    <button class="tab-btn" data-tab="comparador">Comparador</button>
+    <button class="tab-btn" data-tab="trayectoria">Trayectoria</button>
+    <button class="tab-btn" data-tab="historial">Historial</button>
+    <button class="tab-btn" data-tab="metodologia">Metodología</button>
+  </div>
+
+  <!-- ══════════ TAB 1: SIMULADOR ══════════ -->
+  <div class="tab-panel on" id="tab-simulador">
+    <div class="grid">
+
+      <!-- CONTROLES -->
+      <div class="card">
+        <div class="card-label">Parámetros</div>
+        <div class="card-sub">Define el perfil a simular.</div>
+
+        <div class="field">
+          <label>Rol <span class="hint">· DPT del equipo</span></label>
+          <div class="seg small" id="roleSeg"></div>
+        </div>
+
+        <div class="field">
+          <label>Nivel de desarrollo <span class="hint">· según DPT</span></label>
+          <div class="seg" id="levelSeg">
+            <button data-lvl="Junior" class="on">Junior</button>
+            <button data-lvl="Mid">Mid</button>
+            <button data-lvl="Senior">Senior</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Posición en la 9-Box <span class="hint">· desempeño × potencial</span></label>
+          <div class="ninebox-wrap">
+            <div class="ninebox-axis">
+              <span></span>
+              <span class="ninebox-axis-label" style="flex:1;text-align:center">← Potencial →</span>
+            </div>
+            <div class="ninebox-grid-wrap">
+              <div class="nb-y-label">← Desempeño →</div>
+              <div class="ninebox" id="nineBox"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTADO -->
+      <div>
+        <div class="card">
+          <div class="result-head">
+            <div class="role-name" id="rName">Account Manager</div>
+            <div class="role-badge" id="badge"><div class="dot"></div><span id="badgeTxt"></span></div>
+          </div>
+          <div class="role-foco" id="rFoco"></div>
+
+          <div class="salary-display">
+            <span class="salary-cur">€</span>
+            <span class="salary-num" id="salary">—</span>
+            <span class="salary-freq">/año bruto</span>
+          </div>
+          <div class="salary-cap">Nivel <b id="capLevel">—</b> · tramo <b id="capTramo">—</b> de la banda</div>
+
+          <div class="band-wrap">
+            <div class="band-header">
+              <span class="band-title">Banda del rol · escala completa</span>
+              <span class="band-role-range" id="bandRoleRange"></span>
+            </div>
+            <div class="band-track" id="track">
+              <!-- tramos se renderizan por JS -->
+              <div class="band-fill" id="fill"></div>
+              <div class="midpoint-line" id="midpointLine"></div>
+              <div class="marker" id="marker">
+                <div class="marker-label" id="markerLabel"></div>
+              </div>
+            </div>
+            <div class="band-scale">
+              <span id="scaleMin">—</span>
+              <span id="scaleMax">—</span>
+            </div>
+          </div>
+
+          <div class="chips">
+            <div class="chip"><b>Tramo activo</b><span id="chipBand">—</span></div>
+            <div class="chip"><b>Punto medio (P50)</b><span id="chipMid">—</span></div>
+            <div class="chip"><b>Cuadrante 9-Box</b><span id="chipBox">—</span></div>
+            <div class="chip"><b>Posición en tramo</b><span id="chipPos">—</span></div>
+          </div>
+
+          <div class="explainer" id="explainer"></div>
+        </div>
+
+        <!-- COMPROBACIÓN DE EQUIDAD -->
+        <div class="mapper">
+          <div class="card">
+            <div class="card-label">Comprobación de equidad</div>
+            <div class="card-sub" style="margin-bottom:16px">Introduce el salario actual de una persona y comprueba si está dentro de su banda.</div>
+            <div class="person-row">
+              <div class="person-input" style="flex:1 1 200px;">
+                <label>Nombre (opcional)</label>
+                <input type="text" id="pName" placeholder="Persona del equipo">
+              </div>
+              <div class="person-input">
+                <label>Salario actual (€ bruto/año)</label>
+                <input type="number" id="pSalary" placeholder="36000">
+              </div>
+              <button class="map-btn" id="mapBtn">Comprobar</button>
+            </div>
+            <div class="verdict" id="verdict">
+              <h4><span class="dot" id="vDot"></span><span id="vTitle"></span></h4>
+              <p id="vText"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:right; margin-top:12px;">
+      <button class="map-btn" style="background:var(--card-bg);color:var(--ink);border:1px solid var(--line);" id="addToHistBtn">+ Guardar en historial</button>
+    </div>
+  </div>
+
+  <!-- ══════════ TAB 2: COMPARADOR ══════════ -->
+  <div class="tab-panel" id="tab-comparador">
+    <div class="section-eyebrow">Comparador</div>
+    <h2 class="section-title">Dos perfiles, lado a lado.</h2>
+    <p class="section-sub">Configura dos perfiles y compara el salario de referencia que el modelo asignaría a cada uno.</p>
+    <div class="compare-grid">
+      <div class="compare-card">
+        <div class="compare-label">Perfil A</div>
+        <div class="field"><label>Rol</label><div class="seg small" id="cRoleA"></div></div>
+        <div class="field"><label>Nivel</label><div class="seg" id="cLvlA">
+          <button data-lvl="Junior" class="on">Junior</button>
+          <button data-lvl="Mid">Mid</button>
+          <button data-lvl="Senior">Senior</button>
+        </div></div>
+        <div class="field"><label>9-Box</label><div class="seg" id="cBoxA"></div></div>
+        <div class="compare-result">
+          <div class="salary-display" style="justify-content:center;">
+            <span class="salary-cur">€</span><span class="salary-num" id="cSalA" style="font-size:40px;">—</span>
+          </div>
+          <div style="text-align:center;font-size:11px;color:var(--grey1);margin-top:4px;" id="cCapA"></div>
+        </div>
+      </div>
+      <div class="compare-card">
+        <div class="compare-label">Perfil B</div>
+        <div class="field"><label>Rol</label><div class="seg small" id="cRoleB"></div></div>
+        <div class="field"><label>Nivel</label><div class="seg" id="cLvlB">
+          <button data-lvl="Junior" class="on">Junior</button>
+          <button data-lvl="Mid">Mid</button>
+          <button data-lvl="Senior">Senior</button>
+        </div></div>
+        <div class="field"><label>9-Box</label><div class="seg" id="cBoxB"></div></div>
+        <div class="compare-result">
+          <div class="salary-display" style="justify-content:center;">
+            <span class="salary-cur">€</span><span class="salary-num" id="cSalB" style="font-size:40px;">—</span>
+          </div>
+          <div style="text-align:center;font-size:11px;color:var(--grey1);margin-top:4px;" id="cCapB"></div>
+        </div>
+      </div>
+    </div>
+    <div class="compare-vs" id="compareVs">
+      <div class="vs-salary"><div class="vs-num" id="cvA">—</div><div class="vs-lbl">Perfil A</div></div>
+      <div class="vs-diff">vs</div>
+      <div class="vs-salary"><div class="vs-num" id="cvB">—</div><div class="vs-lbl">Perfil B</div></div>
+      <div class="vs-gap">
+        <div class="vs-gap-num" id="cvGap">—</div>
+        <div class="vs-gap-lbl" id="cvGapLbl">diferencia</div>
+      </div>
+    </div>
+    <div class="explainer" id="compareExplainer" style="margin-top:16px;"></div>
+  </div>
+
+  <!-- ══════════ TAB 3: TRAYECTORIA ══════════ -->
+  <div class="tab-panel" id="tab-trayectoria">
+    <div class="section-eyebrow">Trayectoria de carrera</div>
+    <h2 class="section-title">¿A dónde puede llegar este perfil?</h2>
+    <p class="section-sub">Selecciona un rol de partida y visualiza el recorrido salarial completo: desarrollo vertical (niveles) y horizontal (roles relacionados), con el salario de referencia en cada etapa.</p>
+
+    <div class="field" style="max-width:480px;">
+      <label>Rol de partida</label>
+      <div class="seg small" id="trayRoleSeg"></div>
+    </div>
+
+    <div id="trayContent"></div>
+  </div>
+
+  <!-- ══════════ TAB 4: HISTORIAL ══════════ -->
+  <div class="tab-panel" id="tab-historial">
+    <div class="section-eyebrow">Historial</div>
+    <h2 class="section-title">Simulaciones guardadas.</h2>
+    <p class="section-sub">Guarda combinaciones desde el simulador y compáralas aquí.</p>
+    <div class="history-list" id="histList"></div>
+    <div class="history-empty" id="histEmpty">Aún no hay simulaciones guardadas. Usa el botón "Guardar en historial" en el simulador.</div>
+  </div>
+
+  <!-- ══════════ TAB 5: METODOLOGÍA ══════════ -->
+  <div class="tab-panel" id="tab-metodologia">
+    <div class="section-eyebrow">Metodología</div>
+    <h2 class="section-title">Cómo se calcula el salario.</h2>
+    <p class="section-sub">El modelo combina tres fuentes de información para derivar un salario de referencia objetivo y predecible.</p>
+
+    <div class="method-grid">
+      <div class="method-card">
+        <div class="method-num">01</div>
+        <div class="method-title">Anclaje de mercado</div>
+        <div class="method-text">Los rangos de banda (mínimo y máximo) se obtienen de las guías salariales 2026 de Hays, Michael Page y Randstad para el sector Digital & Ecommerce en España, ajustados a Valencia (–8/–10 % vs. Madrid/Barcelona) y al perfil de empresa mediana de servicios (73 personas). Cada banda cubre Junior, Mid y Senior.</div>
+      </div>
+      <div class="method-card">
+        <div class="method-num">02</div>
+        <div class="method-title">Tramo por nivel</div>
+        <div class="method-text">El nivel DPT (Junior / Mid / Senior) determina el tramo de la banda en el que se ubica la persona. Cada tramo tiene un mínimo (85 % del punto medio), un punto medio (P50 de mercado) y un máximo (120 % del punto medio), con una amplitud del 35–40 % para permitir crecimiento horizontal sin cambio de rol.</div>
+      </div>
+      <div class="method-card">
+        <div class="method-num">03</div>
+        <div class="method-title">Factor 9-Box</div>
+        <div class="method-text">La posición en la matriz 9-Box (desempeño × potencial) determina dónde se sitúa la persona dentro de su tramo. Talent Pool se ancla al techo del tramo (100 %); Core Team al punto medio (50 %); Riesgo, al fondo (15 %). Esto asegura que el salario refleje tanto el rol como la contribución real.</div>
+      </div>
+    </div>
+
+    <div class="method-formula">
+      Salario = Mínimo del tramo + (Máximo − Mínimo) × <b>factor 9-Box</b>
+    </div>
+
+    <div style="margin-top:28px;">
+      <div class="section-eyebrow" style="margin-bottom:16px;">Tabla de bandas completa · referencia de mercado 2026</div>
+      <div style="overflow-x:auto;">
+        <table id="bandsTable" style="width:100%;border-collapse:collapse;font-size:12px;"></table>
+      </div>
+      <p style="font-size:11px;color:var(--grey1);margin-top:10px;line-height:1.6;">
+        Cifras en € brutos/año (14 pagas). Junior ≈ 0–2 años en el rol; Mid ≈ 2–5 años; Senior ≈ +5 años o referente del equipo.<br>
+        <b>Propuesta orientativa — a validar por People & Culture con los datos reales antes de su aprobación.</b>
+      </p>
+    </div>
+  </div>
+
+  <footer>
+    Bandas ancladas a guías de mercado 2026 (Hays · Michael Page · Randstad), ajustadas a Valencia y a empresa mediana de servicios digitales.<br>
+    <b>Propuesta orientativa — a validar por People & Culture con los datos reales antes de su aprobación.</b><br>
+    Equipo 4 · Reto Dirección de Personas · EDEM EMBA 2025–2026 · Onestic
+  </footer>
+</div>
+
+<script>
+/* ════════════════════════════════════════════
+   DATOS — valores exactos del documento final
+   Bandas: [mínimo, máximo] por nivel
+   Punto medio = (min+max)/2 no es exacto; se deriva de la lógica
+   min = 85% del midpoint → midpoint = min/0.85
+   max = 120% del midpoint
+   Usamos los valores de la tabla del documento tal cual.
+   ════════════════════════════════════════════ */
+const ROLES = {
+  AM: {
+    name: "Account Manager",
+    short: "AM",
+    foco: "Ownership total de la cuenta · Negocio + Operativa + Tecnología",
+    progresion: ["EP"],
+    bands: {
+      Junior: { min: 26000, mid: 30500, max: 36500, box_ref: "Core Team / Emerging" },
+      Mid:    { min: 32000, mid: 37000, max: 44500, box_ref: "High Performers" },
+      Senior: { min: 42000, mid: 48500, max: 58000, box_ref: "Talent Pool / Expertos" },
+    }
+  },
+  EP: {
+    name: "Ecommerce Partner",
+    short: "Partner",
+    foco: "Estrategia y resultados del canal digital · P&L",
+    progresion: [],
+    bands: {
+      Junior: { min: 30000, mid: 33000, max: 36000, box_ref: "Core Team" },
+      Mid:    { min: 36000, mid: 42000, max: 48000, box_ref: "High Performers" },
+      Senior: { min: 48000, mid: 55000, max: 62000, box_ref: "Talent Pool" },
+    }
+  },
+  VO: {
+    name: "Venture Operator",
+    short: "Operator",
+    foco: "Ejecución operativa diaria del ecommerce del cliente",
+    progresion: ["AM"],
+    bands: {
+      Junior: { min: 22000, mid: 24500, max: 27000, box_ref: "Core Team" },
+      Mid:    { min: 27000, mid: 30500, max: 34000, box_ref: "High Performers" },
+      Senior: { min: 34000, mid: 38000, max: 42000, box_ref: "Talent Pool" },
+    }
+  },
+  AS: {
+    name: "Analítica y SEO",
+    short: "Analítica",
+    foco: "Datos, tráfico y posicionamiento orgánico",
+    progresion: ["AM"],
+    bands: {
+      Junior: { min: 24000, mid: 26500, max: 29000, box_ref: "Core Team" },
+      Mid:    { min: 29000, mid: 33500, max: 38000, box_ref: "High Performers" },
+      Senior: { min: 38000, mid: 44000, max: 50000, box_ref: "Talent Pool" },
+    }
+  },
+  QA: {
+    name: "Venture QA",
+    short: "QA",
+    foco: "Calidad de entregables antes de producción",
+    progresion: [],
+    bands: {
+      Junior: { min: 23000, mid: 25500, max: 28000, box_ref: "Core Team" },
+      Mid:    { min: 28000, mid: 32000, max: 36000, box_ref: "High Performers" },
+      Senior: { min: 36000, mid: 41000, max: 46000, box_ref: "Talent Pool" },
+    }
+  }
+};
+
+/* 9-Box: factor de posición dentro del tramo (0=mínimo, 1=máximo)
+   Orden: fila 1=alto desempeño (izq=bajo potencial, der=alto potencial)
+          fila 2=desempeño medio
+          fila 3=bajo desempeño */
+const NINE = [
+  { id:"exp",  t:"Expertos",     s:"Alto · Bajo",    f:0.55, tier:"high",   label:"Alto desempeño" },
+  { id:"hip",  t:"High Perf.",   s:"Alto · Medio",   f:0.80, tier:"high",   label:"Alto desempeño" },
+  { id:"tal",  t:"Talent Pool",  s:"Alto · Alto",    f:1.00, tier:"high",   label:"Alto desempeño" },
+  { id:"est",  t:"Estables",     s:"Medio · Bajo",   f:0.40, tier:"mid",    label:"Desempeño medio" },
+  { id:"core", t:"Core Team",    s:"Medio · Medio",  f:0.50, tier:"mid",    label:"Desempeño medio" },
+  { id:"eme",  t:"Emerging",     s:"Medio · Alto",   f:0.70, tier:"mid",    label:"Desempeño medio" },
+  { id:"baj",  t:"Bajo ajuste",  s:"Bajo · Bajo",    f:0.05, tier:"low",    label:"Bajo desempeño" },
+  { id:"rie",  t:"Riesgo",       s:"Bajo · Medio",   f:0.15, tier:"low",    label:"Bajo desempeño" },
+  { id:"pot",  t:"Sin activar",  s:"Bajo · Alto",    f:0.30, tier:"low",    label:"Potencial sin activar" },
+];
+
+const TIER_COLORS = {
+  high:  { bg: "var(--within-bg)", border: "#BDDACC", dot: "var(--within)", text: "Alto desempeño" },
+  mid:   { bg: "var(--above-bg)",  border: "#E0CFA0", dot: "var(--above)",  text: "Desempeño medio" },
+  low:   { bg: "var(--below-bg)",  border: "#E8C5BF", dot: "var(--below)",  text: "Bajo desempeño" },
+};
+
+const LEVELS = ["Junior","Mid","Senior"];
+
+/* ════ STATE ════ */
+let state = { role:"AM", level:"Junior", nine:"core" };
+let history = [];
+
+/* ════ HELPERS ════ */
+const fmt = n => n.toLocaleString('es-ES');
+const calcSal = (roleKey, level, nineId) => {
+  const b = ROLES[roleKey].bands[level];
+  const n = NINE.find(x=>x.id===nineId);
+  return Math.round((b.min + (b.max - b.min) * n.f) / 100) * 100;
+};
+const pct = (v, gMin, gMax) => ((v - gMin) / (gMax - gMin)) * 100;
+
+/* ════ BUILD CONTROLS ════ */
+function buildSeg(container, onClick, selectedKey) {
+  container.innerHTML = "";
+  Object.keys(ROLES).forEach((k, i) => {
+    const b = document.createElement('button');
+    b.textContent = ROLES[k].short;
+    b.dataset.role = k;
+    if (k === (selectedKey||'AM')) b.classList.add('on');
+    b.onclick = () => { onClick(k); syncSeg(container, b); };
+    container.appendChild(b);
+  });
+}
+
+function buildBoxSeg(container, onClick, selectedId) {
+  container.innerHTML = "";
+  NINE.forEach(n => {
+    const b = document.createElement('button');
+    b.dataset.nine = n.id;
+    if (n.id === (selectedId||'core')) b.classList.add('on');
+    b.textContent = n.t;
+    b.style.fontSize = "11px";
+    b.style.padding = "7px 8px";
+    b.onclick = () => { onClick(n.id); syncSeg(container, b); };
+    container.appendChild(b);
+  });
+}
+
+function buildNineBox(container, onClick, selectedId) {
+  container.innerHTML = "";
+  NINE.forEach(n => {
+    const b = document.createElement('button');
+    b.dataset.nine = n.id;
+    if (n.id === (selectedId||'core')) b.classList.add('on');
+    b.innerHTML = `<span class="nb-t">${n.t}</span><span class="nb-s">${n.s}</span>`;
+    b.onclick = () => { onClick(n.id); syncSeg(container, b); };
+    container.appendChild(b);
+  });
+}
+
+function syncSeg(container, active) {
+  container.querySelectorAll('button').forEach(x => x.classList.remove('on'));
+  active.classList.add('on');
+}
+
+/* ── Simulador controls ── */
+buildSeg(document.getElementById('roleSeg'), k => { state.role = k; render(); });
+buildNineBox(document.getElementById('nineBox'), id => { state.nine = id; render(); });
+document.querySelectorAll('#levelSeg button').forEach(b => {
+  b.onclick = () => { state.level = b.dataset.lvl; syncSeg(document.getElementById('levelSeg'), b); render(); };
+});
+
+/* ════ RENDER SIMULADOR ════ */
+function render() {
+  const role = ROLES[state.role];
+  const band = role.bands[state.level];
+  const nine = NINE.find(n => n.id === state.nine);
+  const tc = TIER_COLORS[nine.tier];
+
+  const sal = calcSal(state.role, state.level, state.nine);
+  const gMin = role.bands.Junior.min;
+  const gMax = role.bands.Senior.max;
+  const midpointPct = pct(band.mid, gMin, gMax);
+
+  // textos básicos
+  document.getElementById('rName').textContent = role.name;
+  document.getElementById('rFoco').textContent = role.foco;
+  document.getElementById('salary').textContent = fmt(sal);
+  document.getElementById('capLevel').textContent = state.level;
+  const posTxt = nine.f >= 0.75 ? "alto" : nine.f >= 0.45 ? "medio" : "bajo";
+  document.getElementById('capTramo').textContent = posTxt;
+  document.getElementById('bandRoleRange').textContent = `€${fmt(gMin)} – €${fmt(gMax)}`;
+
+  // escala
+  document.getElementById('scaleMin').textContent = "€" + fmt(gMin);
+  document.getElementById('scaleMax').textContent = "€" + fmt(gMax);
+
+  // tramos: renderizarlos cada vez que cambia el rol
+  const track = document.getElementById('track');
+  track.querySelectorAll('.tramo-bg').forEach(e => e.remove());
+  const tramoPcts = LEVELS.map(lv => {
+    const b = role.bands[lv];
+    return { lv, left: pct(b.min, gMin, gMax), width: pct(b.max, gMin, gMax) - pct(b.min, gMin, gMax) };
+  });
+  tramoPcts.forEach(({ lv, left, width }) => {
+    const d = document.createElement('div');
+    d.className = 'tramo-bg';
+    d.style.left = left + '%';
+    d.style.width = width + '%';
+    d.innerHTML = `<span class="tramo-label">${lv}</span>`;
+    track.insertBefore(d, document.getElementById('fill'));
+  });
+
+  // fill + midpoint + marker
+  document.getElementById('fill').style.left = pct(band.min, gMin, gMax) + '%';
+  document.getElementById('fill').style.width = (pct(band.max, gMin, gMax) - pct(band.min, gMin, gMax)) + '%';
+  document.getElementById('midpointLine').style.left = midpointPct + '%';
+  document.getElementById('marker').style.left = pct(sal, gMin, gMax) + '%';
+  document.getElementById('markerLabel').textContent = "€" + fmt(sal);
+
+  // chips
+  document.getElementById('chipBand').textContent = `€${fmt(band.min)} – €${fmt(band.max)}`;
+  document.getElementById('chipMid').textContent = `€${fmt(band.mid)}`;
+  document.getElementById('chipBox').textContent = nine.t;
+  document.getElementById('chipPos').textContent = Math.round(nine.f * 100) + '% del tramo';
+
+  // badge de desempeño
+  const badge = document.getElementById('badge');
+  badge.style.background = tc.bg;
+  badge.style.color = tc.dot;
+  badge.style.border = `1px solid ${tc.border}`;
+  badge.querySelector('.dot').style.background = tc.dot;
+  document.getElementById('badgeTxt').textContent = tc.text;
+
+  // explicación contextual
+  const midDiff = sal - band.mid;
+  const midDiffPct = Math.round(Math.abs(midDiff) / band.mid * 100);
+  const posResp = midDiff >= 0
+    ? `<b>€${fmt(Math.abs(midDiff))}</b> por encima del punto medio de mercado (P50 = €${fmt(band.mid)}), coherente con un perfil de <b>${nine.t}</b>.`
+    : `<b>€${fmt(Math.abs(midDiff))}</b> por debajo del punto medio de mercado (P50 = €${fmt(band.mid)}). Apropiado para un perfil <b>${nine.t}</b> en fase de consolidación.`;
+  document.getElementById('explainer').innerHTML =
+    `El modelo sitúa a este perfil en el <b>${Math.round(nine.f*100)}%</b> del tramo ${state.level} del rol ${role.name}. El salario resultante de <b>€${fmt(sal)}</b> queda ${posResp}
+    ${ROLES[state.role].progresion.length ? `<br><br>Próximo paso en la trayectoria: <b>${ROLES[state.role].progresion.map(k=>ROLES[k].name).join(' / ')}</b>.` : ''}`;
+
+  // re-evaluar equidad si hay valor
+  if (document.getElementById('verdict').classList.contains('show')) checkPerson(true);
+
+  // actualizar comparador si está visible
+  renderCompare();
+}
+
+/* ════ COMPROBACIÓN DE EQUIDAD ════ */
+document.getElementById('mapBtn').onclick = () => checkPerson(false);
+document.getElementById('pSalary').addEventListener('keydown', e => { if (e.key === 'Enter') checkPerson(false); });
+
+function checkPerson(silent) {
+  const band = ROLES[state.role].bands[state.level];
+  const val = parseFloat(document.getElementById('pSalary').value);
+  const name = document.getElementById('pName').value.trim() || "Esta persona";
+  const v = document.getElementById('verdict');
+  if (!val || val <= 0) { if (!silent) v.className = "verdict"; return; }
+
+  const title = document.getElementById('vTitle');
+  const text = document.getElementById('vText');
+  const dot = document.getElementById('vDot');
+  let cls;
+
+  if (val < band.min) {
+    cls = "v-below"; dot.style.background = "var(--below)";
+    const gap = band.min - val;
+    title.textContent = `${name} está por debajo de su banda`;
+    text.innerHTML = `Cobra <b>€${fmt(val)}</b> y el mínimo del tramo ${state.level} de ${ROLES[state.role].name} es <b>€${fmt(band.min)}</b>. Desajuste de <b>€${fmt(gap)}</b> (${Math.round(gap/band.min*100)}%). Según el principio de transición, debe ajustarse de forma progresiva, priorizando los casos de mayor desajuste.`;
+  } else if (val > band.max) {
+    cls = "v-above"; dot.style.background = "var(--above)";
+    const gap = val - band.max;
+    title.textContent = `${name} está por encima de su banda`;
+    text.innerHTML = `Cobra <b>€${fmt(val)}</b> y el máximo del tramo ${state.level} es <b>€${fmt(band.max)}</b>, exceso de <b>€${fmt(gap)}</b>. Ningún salario baja: se mantiene congelado hasta que la banda lo alcance con las revisiones anuales, o se valora promoción a un nivel superior.`;
+  } else {
+    cls = "v-within"; dot.style.background = "var(--within)";
+    const posPct = Math.round((val - band.min) / (band.max - band.min) * 100);
+    title.textContent = `${name} está dentro de su banda`;
+    text.innerHTML = `Cobra <b>€${fmt(val)}</b>, en el <b>${posPct}%</b> del tramo ${state.level} de ${ROLES[state.role].name} (€${fmt(band.min)} – €${fmt(band.max)}). Situación equitativa: las revisiones futuras se vinculan al desempeño y a la posición en la 9-Box.`;
+  }
+  v.className = "verdict show " + cls;
+}
+
+/* ════ HISTORIAL ════ */
+document.getElementById('addToHistBtn').onclick = () => {
+  const nine = NINE.find(n => n.id === state.nine);
+  const sal = calcSal(state.role, state.level, state.nine);
+  history.push({ role: ROLES[state.role].name, level: state.level, nine: nine.t, sal, id: Date.now() });
+  renderHistory();
+  // cambiar tab brevemente para dar feedback
+  const hTab = document.querySelector('[data-tab="historial"]');
+  hTab.style.color = "var(--within)";
+  setTimeout(() => hTab.style.color = "", 1000);
+};
+
+function renderHistory() {
+  const list = document.getElementById('histList');
+  const empty = document.getElementById('histEmpty');
+  list.innerHTML = "";
+  empty.style.display = history.length ? 'none' : 'block';
+  history.forEach(h => {
+    const d = document.createElement('div');
+    d.className = 'history-item';
+    d.innerHTML = `
+      <div class="hi-role">${h.role}</div>
+      <div class="hi-lvl">${h.level}</div>
+      <div class="hi-box">${h.nine}</div>
+      <div class="hi-sal">€${fmt(h.sal)}</div>
+      <button class="hi-del" data-id="${h.id}" title="Eliminar">×</button>`;
+    d.querySelector('.hi-del').onclick = () => {
+      history = history.filter(x => x.id !== h.id);
+      renderHistory();
+    };
+    list.appendChild(d);
+  });
+}
+renderHistory();
+
+/* ════ COMPARADOR ════ */
+let compState = {
+  A: { role:"AM", level:"Junior", nine:"core" },
+  B: { role:"EP", level:"Mid",    nine:"hip"  },
+};
+
+function buildCompareSide(side) {
+  const s = compState[side];
+  buildSeg(document.getElementById(`cRole${side}`), k => { compState[side].role = k; renderCompare(); }, s.role);
+  buildBoxSeg(document.getElementById(`cBox${side}`), id => { compState[side].nine = id; renderCompare(); }, s.nine);
+  document.querySelectorAll(`#cLvl${side} button`).forEach(b => {
+    if (b.dataset.lvl === s.level) b.classList.add('on');
+    b.onclick = () => { compState[side].level = b.dataset.lvl; syncSeg(document.getElementById(`cLvl${side}`), b); renderCompare(); };
+  });
+}
+buildCompareSide('A');
+buildCompareSide('B');
+
+function renderCompare() {
+  ['A','B'].forEach(side => {
+    const s = compState[side];
+    const sal = calcSal(s.role, s.level, s.nine);
+    const nine = NINE.find(n => n.id === s.nine);
+    document.getElementById(`cSal${side}`).textContent = fmt(sal);
+    document.getElementById(`cCap${side}`).textContent = `${ROLES[s.role].name} · ${s.level} · ${nine.t}`;
+    document.getElementById(`cv${side}`).textContent = "€" + fmt(sal);
+  });
+  const salA = calcSal(compState.A.role, compState.A.level, compState.A.nine);
+  const salB = calcSal(compState.B.role, compState.B.level, compState.B.nine);
+  const gap = Math.abs(salA - salB);
+  const gapPct = Math.round(gap / Math.min(salA, salB) * 100);
+  document.getElementById('cvGap').textContent = "€" + fmt(gap);
+  document.getElementById('cvGapLbl').textContent = `diferencia (${gapPct}%)`;
+  const exp = document.getElementById('compareExplainer');
+  if (gap === 0) {
+    exp.innerHTML = "Ambos perfiles tienen el mismo salario de referencia según el modelo. El sistema cumple el principio de <b>igual retribución por trabajo de igual valor</b> que exige la Directiva UE 2023/970.";
+  } else {
+    const higher = salA > salB ? 'A' : 'B'; const lower = higher === 'A' ? 'B' : 'A';
+    const sH = compState[higher]; const sL = compState[lower];
+    exp.innerHTML = `El perfil ${higher} (${ROLES[sH.role].name} · ${sH.level}) cobra <b>€${fmt(gap)} más</b> que el perfil ${lower} (${ROLES[sL.role].name} · ${sL.level}), una diferencia del <b>${gapPct}%</b>. Según el modelo, esta diferencia está <b>objetivamente justificada</b> por el rol, el nivel y la posición 9-Box, y puede acreditarse con los criterios de las DPTs — cumpliendo el requisito de metodología analítica basada en criterios objetivos de la Directiva UE.`;
+  }
+}
+renderCompare();
+
+/* ════ TRAYECTORIA ════ */
+let trayRole = "AM";
+const trayNine = "core"; // usamos siempre Core Team como referencia neutral
+
+buildSeg(document.getElementById('trayRoleSeg'), k => { trayRole = k; renderTray(); }, trayRole);
+
+function renderTray() {
+  const role = ROLES[trayRole];
+  const cont = document.getElementById('trayContent');
+
+  // Ruta vertical: Junior → Mid → Senior del mismo rol
+  const vertSteps = LEVELS.map(lv => ({ roleKey: trayRole, level: lv, label: lv }));
+
+  // Ruta horizontal: roles relacionados (misma persona haciendo otros roles)
+  const horizRoles = role.progresion;
+
+  let html = `
+    <div style="margin-bottom:8px;">
+      <div class="section-eyebrow" style="margin-bottom:12px;">Desarrollo vertical · ${role.name}</div>
+      <div class="tray-path" id="trayVert">`;
+
+  vertSteps.forEach((s, i) => {
+    const sal = calcSal(s.roleKey, s.level, trayNine);
+    const band = ROLES[s.roleKey].bands[s.level];
+    html += `<div class="tray-step${i===0?' current':''}" data-ri="${i}">
+      <span class="ts-num">Nivel ${i+1}</span>
+      <div class="ts-role">${s.level}</div>
+      <div class="ts-level">${band.min.toLocaleString('es-ES')} – ${band.max.toLocaleString('es-ES')} €</div>
+      <div class="ts-sal">€${fmt(sal)}</div>
+    </div>`;
+    if (i < vertSteps.length - 1) html += `<div class="tray-arrow">→</div>`;
+  });
+
+  html += `</div></div>`;
+
+  if (horizRoles.length) {
+    html += `<div style="margin-top:24px;"><div class="section-eyebrow" style="margin-bottom:12px;">Desarrollo horizontal · roles relacionados</div>
+    <div class="tray-path">`;
+    html += `<div class="tray-step current">
+      <span class="ts-num">Origen</span>
+      <div class="ts-role">${role.name}</div>
+      <div class="ts-level">Senior · referencia</div>
+      <div class="ts-sal">€${fmt(calcSal(trayRole,'Senior',trayNine))}</div>
+    </div><div class="tray-arrow">→</div>`;
+    horizRoles.forEach((rk, i) => {
+      const hr = ROLES[rk];
+      const sal = calcSal(rk, 'Junior', trayNine);
+      html += `<div class="tray-step">
+        <span class="ts-num">Destino ${i+1}</span>
+        <div class="ts-role">${hr.name}</div>
+        <div class="ts-level">Junior · entrada</div>
+        <div class="ts-sal">€${fmt(sal)}</div>
+      </div>`;
+      if (i < horizRoles.length - 1) html += `<div class="tray-arrow">→</div>`;
+    });
+    html += `</div>`;
+    html += `<p style="font-size:12px;color:var(--grey2);margin-top:12px;">El movimiento horizontal se valida cuando la contribución parcial en la DPT destino es sostenida al menos un año y la 9-Box lo respalda. La banda cambia a la DPT de referencia en ese momento.</p>`;
+    html += `</div>`;
+  } else {
+    html += `<div class="explainer" style="margin-top:16px;">Este rol no tiene una ruta horizontal definida en el modelo actual. La trayectoria de crecimiento es exclusivamente vertical (Junior → Mid → Senior).</div>`;
+  }
+
+  // Salto salarial total
+  const salJunior = calcSal(trayRole, 'Junior', 'core');
+  const salSenior = calcSal(trayRole, 'Senior', 'tal');
+  const totalGrowth = salSenior - salJunior;
+  const growthPct = Math.round(totalGrowth / salJunior * 100);
+  html += `<div style="display:flex;gap:16px;margin-top:24px;flex-wrap:wrap;">
+    <div class="chip" style="flex:1;min-width:180px;padding:16px 18px;">
+      <b>Recorrido salarial vertical (Core → Talent Pool)</b>
+      <span>€${fmt(salJunior)} → €${fmt(salSenior)} (+${growthPct}%)</span>
+    </div>
+    <div class="chip" style="flex:1;min-width:180px;padding:16px 18px;">
+      <b>Crecimiento máximo sin cambio de rol</b>
+      <span>€${fmt(calcSal(trayRole,'Senior','core'))} → €${fmt(calcSal(trayRole,'Senior','tal'))} dentro del tramo Senior</span>
+    </div>
+  </div>`;
+
+  cont.innerHTML = html;
+}
+renderTray();
+
+/* ════ TABLA DE BANDAS (metodología) ════ */
+function buildBandsTable() {
+  const t = document.getElementById('bandsTable');
+  let html = `<thead><tr style="background:var(--ink);color:var(--fog);">
+    <th style="padding:10px 12px;text-align:left;font-size:11px;letter-spacing:0.5px;font-weight:600;">Rol</th>
+    <th style="padding:10px 12px;font-size:11px;letter-spacing:0.5px;font-weight:600;" colspan="3">Junior</th>
+    <th style="padding:10px 12px;font-size:11px;letter-spacing:0.5px;font-weight:600;" colspan="3">Mid</th>
+    <th style="padding:10px 12px;font-size:11px;letter-spacing:0.5px;font-weight:600;" colspan="3">Senior</th>
+  </tr>
+  <tr style="background:var(--card-bg);font-size:10px;color:var(--grey2);">
+    <th style="padding:6px 12px;"></th>
+    ${['Junior','Mid','Senior'].map(()=>`<th style="padding:6px 8px;">Mín.</th><th style="padding:6px 8px;">P50</th><th style="padding:6px 8px;">Máx.</th>`).join('')}
+  </tr></thead><tbody>`;
+
+  Object.keys(ROLES).forEach((k, i) => {
+    const r = ROLES[k];
+    html += `<tr style="background:${i%2===0?'#fff':'var(--card-bg)'};">
+      <td style="padding:10px 12px;font-weight:600;font-size:12px;">${r.name}</td>
+      ${LEVELS.map(lv => {
+        const b = r.bands[lv];
+        return `<td style="padding:10px 8px;font-size:12px;color:var(--grey2);">${fmt(b.min)}</td>
+                <td style="padding:10px 8px;font-size:12px;font-weight:600;">${fmt(b.mid)}</td>
+                <td style="padding:10px 8px;font-size:12px;color:var(--grey2);">${fmt(b.max)}</td>`;
+      }).join('')}
+    </tr>`;
+  });
+  html += `</tbody>`;
+  t.innerHTML = html;
+}
+buildBandsTable();
+
+/* ════ TABS ════ */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('on'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('on'));
+    btn.classList.add('on');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('on');
+  };
+});
+
+/* ════ INIT ════ */
+render();
+</script>
+</body>
+</html>
